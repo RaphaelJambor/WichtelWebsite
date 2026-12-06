@@ -89,11 +89,12 @@ body.shake{animation:shake .4s linear infinite}
 @keyframes armR{from{transform:rotate(-15deg)}to{transform:rotate(-135deg)}}
 @keyframes legL{from{transform:rotate(0)}to{transform:rotate(22deg)}}
 @keyframes legR{from{transform:rotate(-22deg)}to{transform:rotate(0)}}
-.tag{margin-top:4px;background:#fff;color:#b00020;border:3px solid #b00020;border-radius:14px;padding:3px 10px;font-size:18px;box-shadow:0 3px 0 #000;white-space:nowrap}
+.tag small{display:block;font-family:system-ui,sans-serif;font-weight:800;font-size:11px;color:#555}
+.tag{margin-top:4px;line-height:1.05;position:relative;z-index:3;background:#fff;color:#b00020;border:3px solid #b00020;border-radius:14px;padding:3px 10px;font-size:18px;box-shadow:0 3px 0 #000;white-space:nowrap}
 
 .elf-row{display:flex;justify-content:center;gap:2px;margin:26px 0 4px;flex-wrap:nowrap}
 .elf-row .elf{--w:min(17vw,84px)}
-.grid{display:flex;flex-wrap:wrap;justify-content:center;gap:34px 16px;margin-top:44px;max-width:520px}
+.grid{display:flex;flex-wrap:wrap;justify-content:center;gap:58px 16px;margin-top:44px;max-width:520px}
 .pick{display:flex;flex-direction:column;align-items:center;cursor:pointer}
 .pick .elf{--w:min(26vw,118px)}
 .pick.picked{animation:picked .6s ease-in}
@@ -176,10 +177,10 @@ body.shake{animation:shake .4s linear infinite}
 @keyframes flash{0%{opacity:1}100%{opacity:0}}
 
 /* ===== Ergebnis ===== */
-.pre{font-size:clamp(22px,6.6vw,36px);white-space:nowrap;text-shadow:3px 3px 0 #000;animation:wiggle 1s infinite;margin-bottom:46px}
+.pre{font-size:clamp(22px,6.6vw,36px);white-space:nowrap;text-shadow:3px 3px 0 #000;animation:wiggle 1s infinite;margin-bottom:78px}
 #rElfWrap{animation:popin 1.4s cubic-bezier(.2,1.3,.4,1) both}
 @keyframes popin{0%{transform:scale(0) rotate(-1080deg)}70%{transform:scale(1.3) rotate(15deg)}100%{transform:none}}
-#rElfWrap .elf{--w:min(52vw,210px)}
+#rElfWrap .elf{--w:min(42vw,175px)}
 .rname{font-size:clamp(50px,16vw,100px);line-height:1;margin-top:12px;
   background:linear-gradient(90deg,#ffd700,#fff,#ff4081,#00e676,#ffd700);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
   -webkit-text-stroke:2px #5a0010;filter:drop-shadow(4px 4px 0 #000);animation:shimmer 2s linear infinite,popT .8s .6s cubic-bezier(.2,2,.4,1) both}
@@ -266,6 +267,7 @@ body.shake{animation:shake .4s linear infinite}
   <p class="pre">🎁 DU BESCHENKST 🎁</p>
   <div id="rElfWrap"></div>
   <h1 class="rname" id="rName"></h1>
+  <p class="sub" id="rReal" style="margin:2px 0 0"></p>
   <p class="sub">Pssst! 🤫 Nicht verraten!</p>
   <button class="btn" id="replayBtn">🔁 Nochmal anschauen</button>
   <button class="btn ghost" id="homeBtn">🏠 Zum Start</button>
@@ -274,11 +276,11 @@ body.shake{animation:shake .4s linear infinite}
 <script>
 /* ================= KONFIGURATION ================= */
 const PEOPLE = [
-  { name: "Person 1", photo: "photos/1.jpg" },
-  { name: "Person 2", photo: "photos/2.jpg" },
-  { name: "Person 3", photo: "photos/3.jpg" },
-  { name: "Person 4", photo: "photos/4.jpg" },
-  { name: "Person 5", photo: "photos/5.jpg" },
+  { name: "Carolametta",   real: "Caroline", photo: "photos/caroline.jpg" },
+  { name: "Raphaelf",      real: "Raphael",  photo: "photos/raphael.jpg" },
+  { name: "Jonussknacker", real: "Jonas",    photo: "photos/jonas.jpg" },
+  { name: "Konrentier",    real: "Konrad",   photo: "photos/konrad.jpg" },
+  { name: "Maximistel",    real: "Maxi",     photo: "photos/maxi.jpg" },
 ];
 /* Feste, geheime Zuteilung (niemand zieht sich selbst, jeder wird genau einmal gezogen) */
 const LOSE = "P0Yt2uN3Rx0HS0C";
@@ -304,7 +306,7 @@ function show(id) {
 }
 function placeholder(i) {
   const cols = ['#e53935', '#43a047', '#1e88e5', '#8e24aa', '#fb8c00'];
-  const ch = (PEOPLE[i].name.trim()[0] || '?').toUpperCase();
+  const ch = (PEOPLE[i].real.trim()[0] || '?').toUpperCase();
   const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='${cols[i % 5]}'/><circle cx='50' cy='42' r='22' fill='#ffe0bd'/><circle cx='42' cy='38' r='3'/><circle cx='58' cy='38' r='3'/><path d='M40 50 q10 9 20 0' stroke='#000' stroke-width='3' fill='none'/><text x='50' y='92' font-size='22' text-anchor='middle' fill='#fff' font-family='Arial' font-weight='bold'>${ch}</text></svg>`;
   return 'data:image/svg+xml,' + encodeURIComponent(svg);
 }
@@ -512,7 +514,7 @@ function buildGrid() {
   PEOPLE.forEach((p, i) => {
     const w = document.createElement('div'); w.className = 'pick';
     w.appendChild(makeElf(i));
-    const t = document.createElement('div'); t.className = 'tag'; t.textContent = p.name; w.appendChild(t);
+    const t = document.createElement('div'); t.className = 'tag'; t.innerHTML = p.name + '<small>' + p.real + '</small>'; w.appendChild(t);
     w.onclick = () => {
       Snd.pop(); buzz(30); w.classList.add('picked');
       const r = w.getBoundingClientRect(); FX.confetti(r.left + r.width / 2, r.top + r.height / 2, 50, 500);
@@ -525,7 +527,7 @@ function buildGrid() {
 let chosen = -1;
 function openConfirm(i) {
   chosen = i;
-  $('#cName').textContent = PEOPLE[i].name.toUpperCase();
+  $('#cName').textContent = PEOPLE[i].name.toUpperCase() + ' (' + PEOPLE[i].real + ')';
   const c = $('#cElf'); c.innerHTML = ''; c.appendChild(makeElf(i));
   $('#quickBtn').style.display = store.get('wichtel_done_' + i) ? 'inline-block' : 'none';
   $('#confirm').classList.add('on'); Snd.boing();
@@ -690,7 +692,7 @@ function reveal(target, big) {
   stage(null);
   const w = $('#rElfWrap'); w.innerHTML = ''; w.style.animation = 'none'; void w.offsetWidth; w.style.animation = '';
   w.appendChild(makeElf(target));
-  const nm = $('#rName'); nm.textContent = PEOPLE[target].name.toUpperCase(); nm.style.animation = 'none'; void nm.offsetWidth; nm.style.animation = '';
+  const nm = $('#rName'); nm.textContent = PEOPLE[target].name.toUpperCase(); nm.style.fontSize = Math.min(100, innerWidth * 0.88 / (PEOPLE[target].name.length * 0.78)) + 'px'; $('#rReal').textContent = 'alias ' + PEOPLE[target].real + ' 🎄'; nm.style.animation = 'none'; void nm.offsetWidth; nm.style.animation = '';
   show('s-result'); Snd.fanfare();
   const W = innerWidth, H = innerHeight;
   FX.confetti(0, H, 120, 1100, -Math.PI / 3, 0.7); FX.confetti(W, H, 120, 1100, -2 * Math.PI / 3, 0.7);
