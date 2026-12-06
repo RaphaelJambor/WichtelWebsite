@@ -94,10 +94,10 @@ body.alarm{animation:alarm .35s steps(1) infinite}
 .tag{margin-top:4px;line-height:1.05;position:relative;z-index:3;background:#fff;color:#b00020;border:3px solid #b00020;border-radius:14px;padding:3px 10px;font-size:18px;box-shadow:0 3px 0 #000;white-space:nowrap}
 
 .elf-row{display:flex;justify-content:center;gap:2px;margin:26px 0 4px;flex-wrap:nowrap}
-.elf-row .elf{--w:min(17vw,84px)}
-.grid{display:flex;flex-wrap:wrap;justify-content:center;gap:58px 16px;margin-top:44px;max-width:520px}
+.elf-row .elf{--w:min(14vw,74px)}
+.grid{display:flex;flex-wrap:wrap;justify-content:center;gap:58px 12px;margin-top:44px;max-width:420px}
 .pick{display:flex;flex-direction:column;align-items:center;cursor:pointer}
-.pick .elf{--w:min(26vw,118px)}
+.pick .elf{--w:min(24vw,112px)}
 .pick.picked{animation:picked .6s ease-in}
 @keyframes picked{to{transform:scale(1.5) rotate(720deg);opacity:0}}
 
@@ -302,9 +302,10 @@ const PEOPLE = [
   { name: "Jonussknacker", real: "Jonas",    photo: "photos/jonas.jpg" },
   { name: "Konrentier",    real: "Konrad",   photo: "photos/konrad.jpg" },
   { name: "Maximistel",    real: "Maxi",     photo: "photos/maxi.jpg" },
+  { name: "Giannastern",   real: "Gianna",   photo: null, star: true },
 ];
 /* Feste, geheime Zuteilung (niemand zieht sich selbst, jeder wird genau einmal gezogen) */
-const LOSE = "P0Yt2uN3Rx0HS0C";
+const LOSE = "b3aD3AE5Fz5ki4ai4d";
 const RECEIVER = (() => {
   const n = PEOPLE.length, d = LOSE.match(/\d/g).map(Number);
   return d.map((c, i) => (((c - (i * i * 3 + 7)) % n) + n) % n);
@@ -331,7 +332,9 @@ function placeholder(i) {
   const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='${cols[i % 5]}'/><circle cx='50' cy='42' r='22' fill='#ffe0bd'/><circle cx='42' cy='38' r='3'/><circle cx='58' cy='38' r='3'/><path d='M40 50 q10 9 20 0' stroke='#000' stroke-width='3' fill='none'/><text x='50' y='92' font-size='22' text-anchor='middle' fill='#fff' font-family='Arial' font-weight='bold'>${ch}</text></svg>`;
   return 'data:image/svg+xml,' + encodeURIComponent(svg);
 }
+const STAR = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><radialGradient id='b' cx='50%' cy='40%' r='70%'><stop offset='0' stop-color='#4fc3f7'/><stop offset='1' stop-color='#0d47a1'/></radialGradient></defs><rect width='100' height='100' fill='url(#b)'/><g fill='#fff' opacity='.7'><circle cx='14' cy='18' r='2'/><circle cx='84' cy='22' r='2.5'/><circle cx='20' cy='80' r='2'/><circle cx='86' cy='78' r='1.8'/><circle cx='50' cy='8' r='1.5'/></g><path d='M50 14 L60.6 38.5 L87 40.6 L67 58 L73 84 L50 70.3 L27 84 L33 58 L13 40.6 L39.4 38.5 Z' fill='#ffd54f' stroke='#ffb300' stroke-width='3' stroke-linejoin='round'/><circle cx='42' cy='50' r='3.5' fill='#5d4037'/><circle cx='58' cy='50' r='3.5' fill='#5d4037'/><circle cx='43' cy='49' r='1.2' fill='#fff'/><circle cx='59' cy='49' r='1.2' fill='#fff'/><circle cx='36' cy='58' r='4' fill='#ff8a80' opacity='.7'/><circle cx='64' cy='58' r='4' fill='#ff8a80' opacity='.7'/><path d='M43 60 Q50 67 57 60' stroke='#5d4037' stroke-width='3' fill='none' stroke-linecap='round'/></svg>`);
 function setPhoto(img, i, silhouette) {
+  if (PEOPLE[i].star || !PEOPLE[i].photo) { img.onerror = null; img.src = STAR; return; }
   img.src = PEOPLE[i].photo;
   img.onerror = () => { img.onerror = null; img.src = placeholder(i); };
 }
@@ -345,12 +348,12 @@ const BODY = c => `<svg class="body" viewBox="0 0 100 110">
   <path d="M25 2 L75 2 L70 15 L64 8 L58 15 L52 8 L46 15 L40 8 L34 15 L30 8 Z" fill="#ffd700"/>
   <rect x="19" y="40" width="62" height="9" fill="#1a1a1a"/><rect x="43" y="37" width="14" height="15" rx="2" fill="none" stroke="#ffd700" stroke-width="3.5"/>
   <circle cx="50" cy="26" r="3" fill="#ffd700"/><circle cx="50" cy="60" r="3" fill="#ffd700"/></svg>`;
-const TUNIC = ['#1f8a3b', '#c8102e', '#1565c0', '#7b1fa2', '#ef6c00'];
+const TUNIC = ['#1f8a3b', '#c8102e', '#1565c0', '#7b1fa2', '#ef6c00', '#00897b'];
 function makeElf(i, { dance = true } = {}) {
   const el = document.createElement('div');
   el.className = 'elf' + (dance ? ' dance' : '');
   el.style.setProperty('--d', (-Math.random()).toFixed(2) + 's');
-  el.innerHTML = `<div class="head"><div class="face"><img alt=""></div>${HAT}</div>${BODY(TUNIC[i % 5])}`;
+  el.innerHTML = `<div class="head"><div class="face"><img alt=""></div>${HAT}</div>${BODY(TUNIC[i % TUNIC.length])}`;
   setPhoto(el.querySelector('img'), i);
   return el;
 }
@@ -554,7 +557,7 @@ function openConfirm(i) {
   chosen = i;
   $('#cName').textContent = PEOPLE[i].name.toUpperCase() + ' (' + PEOPLE[i].real + ')';
   const c = $('#cElf'); c.innerHTML = ''; c.appendChild(makeElf(i));
-  $('#quickBtn').style.display = store.get('wichtel_done_' + i) ? 'inline-block' : 'none';
+  $('#quickBtn').style.display = store.get('wichtel6_done_' + i) ? 'inline-block' : 'none';
   $('#confirm').classList.add('on'); Snd.boing();
 }
 $('#noBtn').onclick = () => { $('#confirm').classList.remove('on'); Snd.buzzer(); buzz([40, 40, 40]); };
@@ -583,13 +586,13 @@ async function startDraw(me) {
   if (drawing) return; drawing = true;
   const target = RECEIVER[me];
   const cands = PEOPLE.map((_, i) => i).filter(i => i !== me);
-  store.set('wichtel_done_' + me, '1');
+  store.set('wichtel6_done_' + me, '1');
   Snd.stopMusic(); show('s-draw');
   await phaseA(me);
   await phaseB(cands);
   await phaseC(cands, target);
   await phaseD();
-  store.set('wichtel_done_' + me, '1');
+  store.set('wichtel6_done_' + me, '1');
   drawing = false;
   reveal(target, true);
 }
