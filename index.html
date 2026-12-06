@@ -43,6 +43,8 @@ body.alarm{animation:alarm .35s steps(1) infinite}
 
 .screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;
   padding:calc(env(safe-area-inset-top) + 60px) 22px calc(env(safe-area-inset-bottom) + 26px);overflow-y:auto;overflow-x:hidden;z-index:10}
+.screen>*,.stage>*,.card>*{flex-shrink:0}
+.screen{justify-content:safe center}
 .screen.active{display:flex;animation:screenIn .6s cubic-bezier(.2,1.6,.4,1)}
 @keyframes screenIn{from{opacity:0;transform:scale(.7) rotate(-4deg)}to{opacity:1;transform:none}}
 
@@ -53,7 +55,7 @@ body.alarm{animation:alarm .35s steps(1) infinite}
 
 .title{line-height:1;margin-bottom:6px}
 .title .line{display:block;white-space:nowrap}
-.title span.l{display:inline-block;font-size:clamp(40px,13vw,86px);animation:letter 1.1s ease-in-out infinite;animation-delay:calc(var(--i)*-.09s);
+.title span.l{display:inline-block;font-size:min(13vw,86px,8.5vh);animation:letter 1.1s ease-in-out infinite;animation-delay:calc(var(--i)*-.09s);
   text-shadow:3px 3px 0 #000,6px 6px 0 rgba(0,0,0,.35),0 0 18px rgba(255,255,255,.6)}
 @keyframes letter{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-16px) rotate(6deg) scale(1.12)}}
 .sub{font-family:'Mountains of Christmas',cursive;font-size:clamp(20px,6vw,30px);color:#ffe57a;text-shadow:2px 2px 0 #000;margin:6px 0 10px}
@@ -176,10 +178,10 @@ body.alarm{animation:alarm .35s steps(1) infinite}
 @keyframes flash{0%{opacity:1}100%{opacity:0}}
 
 /* ===== Ergebnis ===== */
-.pre{font-size:clamp(22px,6.6vw,36px);white-space:nowrap;text-shadow:3px 3px 0 #000;animation:wiggle 1s infinite;margin-bottom:78px}
+.pre{font-size:clamp(22px,6.6vw,36px);white-space:nowrap;text-shadow:3px 3px 0 #000;animation:wiggle 1s infinite;margin-bottom:min(78px,9vh)}
 #rElfWrap{animation:popin 1.4s cubic-bezier(.2,1.3,.4,1) both}
 @keyframes popin{0%{transform:scale(0) rotate(-1080deg)}70%{transform:scale(1.3) rotate(15deg)}100%{transform:none}}
-#rElfWrap .elf{--w:min(42vw,175px)}
+#rElfWrap .elf{--w:min(42vw,175px,20vh)}
 .rname{font-size:clamp(50px,16vw,100px);line-height:1;margin-top:12px;
   background:linear-gradient(90deg,#ffd700,#fff,#ff4081,#00e676,#ffd700);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
   -webkit-text-stroke:2px #5a0010;filter:drop-shadow(4px 4px 0 #000);animation:shimmer 2s linear infinite,popT .8s .6s cubic-bezier(.2,2,.4,1) both}
@@ -188,6 +190,26 @@ body.alarm{animation:alarm .35s steps(1) infinite}
 .side.l{left:6px}.side.r{right:6px;animation-direction:reverse}
 .hint{font-family:system-ui,sans-serif;font-weight:700;font-size:13px;color:#ffe57a;margin-top:10px;opacity:.9}
 #sleigh{position:fixed;left:0;top:0;font-size:38px;z-index:40;pointer-events:none;white-space:nowrap;will-change:transform;filter:drop-shadow(0 0 8px #ffd700)}
+@media (max-height:760px){
+  .screen{padding-top:calc(env(safe-area-inset-top) + 50px);padding-bottom:calc(env(safe-area-inset-bottom) + 16px)}
+  .btn{font-size:20px;padding:12px 20px;margin-top:10px}
+  .btn.mega{font-size:26px}
+  .btn.ghost{font-size:16px;padding:8px 16px}
+  .sub{font-size:20px;margin:4px 0 6px}
+  .h2{font-size:36px}
+  .grid{gap:48px 12px;margin-top:36px}
+  .pick .elf{--w:min(23vw,96px)}
+  .elf-row{margin:18px 0 0}
+  #cElf{margin:22px 0 4px}#cElf .elf{--w:84px}
+  .card{padding:16px 14px 14px}.eyes{font-size:40px}
+  .card h2{font-size:24px}.card p{font-size:13px}
+  .cap{font-size:24px;margin-top:10px}
+  .siren{font-size:70px}
+  .count{font-size:110px;height:120px;line-height:120px}
+  .box{transform-origin:center}
+  #boxWrap{margin-top:20px;transform:scale(.85)}
+  .rname{-webkit-text-stroke:1.5px #5a0010}
+}
 </style>
 </head>
 <body>
@@ -706,7 +728,7 @@ function reveal(target, big) {
   stage(null);
   const w = $('#rElfWrap'); w.innerHTML = ''; w.style.animation = 'none'; void w.offsetWidth; w.style.animation = '';
   w.appendChild(makeElf(target));
-  const nm = $('#rName'); nm.textContent = PEOPLE[target].name.toUpperCase(); nm.style.fontSize = Math.min(100, innerWidth * 0.88 / (PEOPLE[target].name.length * 0.78)) + 'px'; $('#rReal').textContent = 'alias ' + PEOPLE[target].real + ' 🎄'; nm.style.animation = 'none'; void nm.offsetWidth; nm.style.animation = '';
+  const nm = $('#rName'); nm.textContent = PEOPLE[target].name.toUpperCase(); nm.style.fontSize = Math.min(100, innerHeight * 0.085, innerWidth * 0.88 / (PEOPLE[target].name.length * 0.88)) + 'px'; $('#rReal').textContent = 'alias ' + PEOPLE[target].real + ' 🎄'; nm.style.animation = 'none'; void nm.offsetWidth; nm.style.animation = '';
   show('s-result'); Snd.fanfare();
   const W = innerWidth, H = innerHeight;
   FX.confetti(0, H, 70, 1100, -Math.PI / 3, 0.7); FX.confetti(W, H, 70, 1100, -2 * Math.PI / 3, 0.7);
