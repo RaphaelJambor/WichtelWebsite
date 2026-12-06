@@ -23,7 +23,7 @@ body{
 @keyframes bgmove{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
 body.alarm{animation:alarm .35s steps(1) infinite}
 @keyframes alarm{0%{background:#b00020}50%{background:#051b0d}}
-body.shake{animation:shake .4s linear infinite}
+.screen.shake{animation:shake .4s linear infinite}
 @keyframes shake{0%,100%{transform:translate(0,0)}25%{transform:translate(-6px,4px) rotate(-1deg)}50%{transform:translate(5px,-5px) rotate(1deg)}75%{transform:translate(-4px,-3px)}}
 
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
@@ -46,9 +46,8 @@ body.shake{animation:shake .4s linear infinite}
 .screen.active{display:flex;animation:screenIn .6s cubic-bezier(.2,1.6,.4,1)}
 @keyframes screenIn{from{opacity:0;transform:scale(.7) rotate(-4deg)}to{opacity:1;transform:none}}
 
-.rays{position:fixed;left:50%;top:45%;width:220vmax;height:220vmax;margin:-110vmax 0 0 -110vmax;z-index:-1;pointer-events:none;
-  background:repeating-conic-gradient(from 0deg,rgba(255,215,0,.16) 0 9deg,transparent 9deg 18deg);animation:spin 26s linear infinite;
-  -webkit-mask:radial-gradient(circle,#000 0,transparent 60%);mask:radial-gradient(circle,#000 0,transparent 60%)}
+.rays{position:fixed;left:50%;top:45%;width:120vmax;height:120vmax;margin:-60vmax 0 0 -60vmax;z-index:-1;pointer-events:none;border-radius:50%;
+  background:repeating-conic-gradient(from 0deg,rgba(255,215,0,.16) 0 9deg,transparent 9deg 18deg);animation:spin 26s linear infinite}
 .rays.big{background:repeating-conic-gradient(from 0deg,rgba(255,230,120,.38) 0 7deg,transparent 7deg 14deg);animation-duration:9s}
 @keyframes spin{to{transform:rotate(360deg)}}
 
@@ -101,7 +100,7 @@ body.shake{animation:shake .4s linear infinite}
 @keyframes picked{to{transform:scale(1.5) rotate(720deg);opacity:0}}
 
 /* ===== Modal ===== */
-.modal{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.65);padding:20px;backdrop-filter:blur(3px)}
+.modal{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.72);padding:20px}
 .modal.on{display:flex}
 .card{background:linear-gradient(180deg,#0f5a2a,#063619);border:6px solid;border-image:repeating-linear-gradient(45deg,#e0102a 0 12px,#fff 12px 24px) 6;
   padding:24px 18px 20px;text-align:center;max-width:420px;width:100%;animation:cardIn .55s cubic-bezier(.2,1.8,.4,1);position:relative}
@@ -147,7 +146,7 @@ body.shake{animation:shake .4s linear infinite}
 @keyframes dots{50%{border-color:#fff}}
 .window{width:min(62vw,240px);height:min(62vw,240px);overflow:hidden;border-radius:18px;border:5px solid #7a0010;background:#fff;position:relative}
 .window::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.45),transparent 25%,transparent 75%,rgba(0,0,0,.45));pointer-events:none}
-.strip{will-change:transform}
+.strip{}
 .tile{width:min(62vw,240px);height:min(62vw,240px);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .tile img{width:100%;height:100%;object-fit:cover}
 .tile .nm{position:absolute;bottom:6px;left:0;right:0;font-size:24px;color:#fff;text-shadow:2px 2px 0 #000,0 0 6px #000}
@@ -404,8 +403,12 @@ const Snd = (() => {
       o.connect(g); g.connect(master); o.start(t); l.start(t); o.stop(t + sec + 0.1); l.stop(t + sec + 0.1);
     },
     drumroll(sec) {
-      if (!ok()) return; const t = now(); let k = 0;
-      for (let x = 0; x < sec; x += 0.045) { const v = 0.05 + 0.4 * (x / sec); noise(t + x, 0.05, v, 'bandpass', 900 + (k++ % 2) * 300); }
+      if (!ok()) return; const t = now();
+      const src = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain(), am = ac.createGain(), lfo = ac.createOscillator(), lg = ac.createGain();
+      src.buffer = nbuf; src.loop = true; fl.type = 'bandpass'; fl.frequency.value = 1000;
+      lfo.type = 'square'; lfo.frequency.value = 22; lg.gain.value = 0.5; am.gain.value = 0.5; lfo.connect(lg); lg.connect(am.gain);
+      g.gain.setValueAtTime(0.05, t); g.gain.linearRampToValueAtTime(0.5, t + sec); g.gain.linearRampToValueAtTime(0.0001, t + sec + 0.05);
+      src.connect(fl); fl.connect(am); am.connect(g); g.connect(master); src.start(t); lfo.start(t); src.stop(t + sec + 0.1); lfo.stop(t + sec + 0.1);
     },
     crash() { if (ok()) { noise(now(), 2.2, 0.6, 'highpass', 3000); tone(80, now(), 0.8, 0.7, 'sine', master, 30); } },
     fanfare() {
@@ -432,7 +435,7 @@ const FX = (() => {
       P.push({ k: 'c', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 700, dr: 0.975, w: rnd(6, 12), h: rnd(4, 8), r: rnd(0, 6), vr: rnd(-12, 12), c: COLS[i % COLS.length], l: rnd(2.5, 4.5), L: 4.5 });
     }
   }
-  function firework(x, y, n = 70) {
+  function firework(x, y, n = 45) {
     const hue = Math.floor(rnd(0, 360));
     for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2, v = rnd(140, 330);
@@ -466,7 +469,7 @@ const FX = (() => {
       else { p.r += p.vr * dt; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.font = p.s + 'px serif'; ctx.textAlign = 'center'; ctx.fillText(p.ch, 0, 0); ctx.restore(); }
     }
     ctx.globalAlpha = 1;
-    if (P.length > 900) P.splice(0, P.length - 900);
+    if (P.length > 450) P.splice(0, P.length - 450);
     hooks.forEach(h => h(t, dt));
     requestAnimationFrame(loop);
   }
@@ -550,6 +553,7 @@ $('#quickBtn').onclick = () => { $('#confirm').classList.remove('on'); reveal(RE
   b.addEventListener('contextmenu', e => e.preventDefault());
 })();
 
+function shakeOn(v) { const a = document.querySelector('.screen.active'); if (a) a.classList.toggle('shake', v); }
 function stage(id) { document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id)); }
 
 let drawing = false;
@@ -557,6 +561,7 @@ async function startDraw(me) {
   if (drawing) return; drawing = true;
   const target = RECEIVER[me];
   const cands = PEOPLE.map((_, i) => i).filter(i => i !== me);
+  store.set('wichtel_done_' + me, '1');
   Snd.stopMusic(); show('s-draw');
   await phaseA(me);
   await phaseB(cands);
@@ -600,29 +605,28 @@ function phaseB(cands) {
       });
       const wInt = Math.max(160, 800 - tt * 700);
       if (t < 6300 && now - lastW > wInt) { lastW = now; Snd.whoosh(); }
-      if (t > 3800 && t < 5300) document.body.classList.add('shake');
-      if (t >= 5300) document.body.classList.remove('shake');
+      if (t > 3800 && t < 5300) shakeOn(true);
+      if (t >= 5300) shakeOn(false);
       if (!gulped && t >= 6400) {
         gulped = true; santa.classList.add('gulp'); Snd.gulp(); buzz(120);
         cap($('#capB'), '*SCHLUCK* 🎅💥 Alle im Sack!');
         const r = santa.getBoundingClientRect(); FX.confetti(r.left + r.width / 2, r.top + r.height / 2, 90, 650);
       }
-      if (t < DUR) requestAnimationFrame(f); else { document.body.classList.remove('shake'); res(); }
+      if (t < DUR) requestAnimationFrame(f); else { shakeOn(false); res(); }
     }
     requestAnimationFrame(f);
   });
 }
 
-function spin(strip, from, to, dur, tileH) {
+function spin(render, from, to, dur) {
   return new Promise(res => {
     const t0 = performance.now(); let lastI = from;
     function f(now) {
       const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 4), pos = from + (to - from) * e;
-      strip.style.transform = `translateY(${-pos * tileH}px)`;
+      render(pos);
       const v = (to - from) * 4 * Math.pow(1 - p, 3) / (dur / 1000);
-      strip.style.filter = v > 8 ? `blur(${Math.min(5, v / 8)}px)` : 'none';
       if (Math.floor(pos) !== lastI) { lastI = Math.floor(pos); Snd.tick(); if (v < 12) buzz(8); }
-      if (p < 1) requestAnimationFrame(f); else { strip.style.filter = 'none'; res(); }
+      if (p < 1) requestAnimationFrame(f); else { render(to); res(); }
     }
     requestAnimationFrame(f);
   });
@@ -633,25 +637,35 @@ async function phaseC(cands, target) {
   const others = cands.filter(c => c !== target), wrong = others[Math.floor(Math.random() * others.length)];
   const N = 64, seq = [];
   for (let k = 0; k < N; k++) seq.push(cands[(k + Math.floor(k / cands.length)) % cands.length]);
-  seq[24] = wrong;
-  seq.forEach((c, k) => {
-    const t = document.createElement('div'); t.className = 'tile' + (k === N - 1 ? ' sil' : '');
-    const img = document.createElement('img'); setPhoto(img, c === undefined ? target : c); t.appendChild(img);
-    if (k === N - 1) { img.onerror = null; setPhoto(img, target); const q = document.createElement('div'); q.className = 'q'; q.textContent = '?'; t.appendChild(q); }
-    else { const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = PEOPLE[c].name; t.appendChild(nm); }
-    strip.appendChild(t);
+  seq[24] = wrong; seq[N - 1] = target;
+  const tiles = [0, 1].map(() => {
+    const t = document.createElement('div'); t.className = 'tile';
+    const imgs = PEOPLE.map((_, i) => { const im = document.createElement('img'); setPhoto(im, i); im.style.display = 'none'; t.appendChild(im); return im; });
+    const nm = document.createElement('div'); nm.className = 'nm'; t.appendChild(nm);
+    const q = document.createElement('div'); q.className = 'q'; q.textContent = '?'; q.style.display = 'none'; t.appendChild(q);
+    strip.appendChild(t); return { t, imgs, nm, q, cur: -1 };
   });
-  const tileH = strip.firstChild.getBoundingClientRect().height;
-  strip.style.transform = 'translateY(0)';
+  function setTile(o, idx) {
+    if (o.cur === idx) return; o.cur = idx; const c = seq[idx], sil = idx === N - 1;
+    o.imgs.forEach((im, i) => im.style.display = i === c ? 'block' : 'none');
+    o.t.classList.toggle('sil', sil); o.q.style.display = sil ? 'block' : 'none'; o.nm.textContent = sil ? '' : PEOPLE[c].name;
+  }
+  const tileH = tiles[0].t.getBoundingClientRect().height;
+  function render(pos) {
+    const i = Math.min(N - 1, Math.floor(pos)), f = pos - i;
+    setTile(tiles[0], i); setTile(tiles[1], Math.min(N - 1, i + 1));
+    strip.style.transform = `translateY(${-f * tileH}px)`;
+  }
+  render(0);
   cap($('#capC'), 'Die Glücks-Maschine des Nordpols! 🎰');
   await sleep(800);
-  await spin(strip, 0, 24, 3800, tileH);
+  await spin(render, 0, 24, 3800);
   cap($('#capC'), 'Hmm… DAS soll es sein?! 🤔'); slot.classList.add('wobble'); Snd.boing(); buzz([60, 60, 60]);
   await sleep(1100);
   cap($('#capC'), '❌ NEIN! Rudolf hat geniest! 🦌🤧 NOCHMAL!'); Snd.buzzer();
-  const r = slot.getBoundingClientRect(); FX.confetti(r.left + r.width / 2, r.top, 40, 500);
+  const r = slot.getBoundingClientRect(); FX.confetti(r.left + r.width / 2, r.top, 30, 500);
   await sleep(1200); slot.classList.remove('wobble');
-  await spin(strip, 24, N - 1, 4600, tileH);
+  await spin(render, 24, N - 1, 4600);
   slot.classList.add('win'); Snd.ding(); buzz(150);
   cap($('#capC'), 'Wer könnte DAS sein?!? 😱');
   await sleep(1700);
@@ -663,7 +677,7 @@ function phaseD() {
     box.classList.remove('open', 'hot'); box.style.transform = ''; cnt.textContent = '';
     wrap.classList.remove('drop'); void wrap.offsetWidth; wrap.classList.add('drop');
     cap($('#capD'), 'Ein Paket vom Nordpol! 📦✨');
-    setTimeout(() => { Snd.thud(); buzz(200); document.body.classList.add('shake'); setTimeout(() => document.body.classList.remove('shake'), 400); }, 750);
+    setTimeout(() => { Snd.thud(); buzz(200); shakeOn(true); setTimeout(() => shakeOn(false), 400); }, 750);
     await sleep(1300);
     cap($('#capD'), '🥁 TROMMELWIRBEL 🥁'); Snd.drumroll(4700);
     const t0 = performance.now(), DUR = 4700; let n = 0;
@@ -680,7 +694,7 @@ function phaseD() {
         $('#flash').classList.remove('go'); void $('#flash').offsetWidth; $('#flash').classList.add('go');
         Snd.crash(); buzz([300, 80, 300]);
         const r = box.getBoundingClientRect();
-        FX.confetti(r.left + r.width / 2, r.top + r.height / 2, 220, 1100);
+        FX.confetti(r.left + r.width / 2, r.top + r.height / 2, 110, 1100);
         setTimeout(res, 450);
       }
     }
@@ -695,13 +709,13 @@ function reveal(target, big) {
   const nm = $('#rName'); nm.textContent = PEOPLE[target].name.toUpperCase(); nm.style.fontSize = Math.min(100, innerWidth * 0.88 / (PEOPLE[target].name.length * 0.78)) + 'px'; $('#rReal').textContent = 'alias ' + PEOPLE[target].real + ' 🎄'; nm.style.animation = 'none'; void nm.offsetWidth; nm.style.animation = '';
   show('s-result'); Snd.fanfare();
   const W = innerWidth, H = innerHeight;
-  FX.confetti(0, H, 120, 1100, -Math.PI / 3, 0.7); FX.confetti(W, H, 120, 1100, -2 * Math.PI / 3, 0.7);
+  FX.confetti(0, H, 70, 1100, -Math.PI / 3, 0.7); FX.confetti(W, H, 70, 1100, -2 * Math.PI / 3, 0.7);
   let k = 0; const fw = setInterval(() => {
     if (current !== 's-result') return clearInterval(fw);
     FX.firework(rnd(W * 0.15, W * 0.85), rnd(H * 0.1, H * 0.45)); if (k % 3 === 0) Snd.pop();
     if (++k > 14) clearInterval(fw);
   }, 380);
-  setTimeout(() => FX.emoji(25), 300);
+  setTimeout(() => FX.emoji(12), 300);
   setTimeout(() => { if (current === 's-result') Snd.music(1.15); }, 2600);
   $('#replayBtn').onclick = () => { if (chosen >= 0) startDraw(chosen); };
 }
